@@ -1,4 +1,4 @@
-import { doc, updateDoc, serverTimestamp, addDoc, collection } from 'firebase/firestore'
+import { doc, updateDoc, serverTimestamp, addDoc, collection, increment } from 'firebase/firestore'
 import { db } from '../firebase/config'
 import { gravarHistorico } from '../utils/auditLog'
 
@@ -31,7 +31,16 @@ export async function registrarAcaoCompleta(leadId, dados, autorId, proximaAcaoA
     criadoEm: serverTimestamp(),
   })
 
-  const updates = { ultimoContato: serverTimestamp() }
+  // Log desnormalizado para analytics sem leitura de subcoleções
+  await addDoc(collection(db, 'acoes_log'), {
+    leadId,
+    vendedorId: autorId,
+    tipo,
+    resultado,
+    criadoEm: serverTimestamp(),
+  })
+
+  const updates = { ultimoContato: serverTimestamp(), totalAcoes: increment(1) }
   if (proximaAcaoAplicar) {
     updates.proximaAcao     = proximaAcaoAplicar.acao
     updates.dataProximaAcao = proximaAcaoAplicar.data

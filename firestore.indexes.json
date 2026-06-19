@@ -5,8 +5,24 @@
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "vendedorId", "order": "ASCENDING" },
-        { "fieldPath": "etapa", "order": "ASCENDING" },
-        { "fieldPath": "dataCriacao", "order": "DESCENDING" }
+        { "fieldPath": "etapa",      "order": "ASCENDING" },
+        { "fieldPath": "dataCriacao","order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "acoes_log",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "criadoEm",   "order": "DESCENDING" },
+        { "fieldPath": "vendedorId", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "acoes_log",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "vendedorId", "order": "ASCENDING" },
+        { "fieldPath": "criadoEm",   "order": "DESCENDING" }
       ]
     }
   ],

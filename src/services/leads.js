@@ -105,6 +105,7 @@ export async function moverParaQualificacao(leadId, dados, autorId) {
     etapa: ETAPAS.QUALIFICACAO,
     consumoMedio: Number(dados.consumoMedio),
     classificacao: dados.classificacao,
+    dataQualificacao: serverTimestamp(),
   }
 
   await updateDoc(leadRef, updates)
@@ -133,6 +134,7 @@ export async function moverParaNegociacao(leadId, dados, autorId) {
     descontoPercentual: Number(dados.descontoPercentual),
     dataProximaAcao: dados.dataProximaAcao,
     valorContrato: dados.valorContrato ? Number(dados.valorContrato) : antes.valorContrato,
+    dataNegociacao: serverTimestamp(),
   }
 
   await updateDoc(leadRef, updates)

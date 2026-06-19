@@ -144,6 +144,27 @@ export const RESULTADOS_POR_TIPO = {
   },
 }
 
+// ─── Tipos de anexo obrigatórios para fechamento (Ganho) ─────────────────────
+export const TIPOS_ANEXO = {
+  CONTA_LUZ:        'conta_luz',
+  DOCUMENTO_PESSOAL:'documento_pessoal',
+  TERMO_ADESAO:     'termo_adesao',
+}
+
+export const TIPOS_ANEXO_LABELS = {
+  conta_luz:         'Conta de Luz',
+  documento_pessoal: 'Documento Pessoal',
+  termo_adesao:      'Termo de Adesão Assinado',
+}
+
+// Probabilidade ponderada por etapa para forecast de pipeline
+export const PROBABILIDADES_ETAPA = {
+  lead:         0.10,
+  qualificacao: 0.30,
+  negociacao:   0.60,
+  ganho:        1.00,
+}
+
 // ─── Papéis de usuário ───────────────────────────────────────────────────────
 export const ROLES = {
   ADMIN: 'admin',

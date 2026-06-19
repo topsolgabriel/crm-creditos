@@ -31,6 +31,14 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcmToken']);
     }
 
+    // ─── acoes_log (desnormalizado para analytics) ────────────────────────────
+    match /acoes_log/{logId} {
+      allow create: if autenticado() && request.resource.data.vendedorId == request.auth.uid;
+      allow read:   if isAdmin()
+                    || (isVendedor() && resource.data.vendedorId == request.auth.uid);
+      allow update, delete: if false;
+    }
+
     // ─── leads ───────────────────────────────────────────────────────────────
     match /leads/{leadId} {
       // Admin: acesso total
