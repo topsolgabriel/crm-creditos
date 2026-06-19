@@ -1,0 +1,68 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helpers ────────────────────────────────────────────────────────────
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function dadosUsuario() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return autenticado() && dadosUsuario().role == 'admin' && dadosUsuario().ativo == true;
+    }
+
+    function isVendedor() {
+      return autenticado() && dadosUsuario().role == 'vendedor' && dadosUsuario().ativo == true;
+    }
+
+    // ─── users ───────────────────────────────────────────────────────────────
+    match /users/{uid} {
+      // Qualquer usuário autenticado lê o próprio perfil; admin lê todos
+      allow read: if autenticado() && (request.auth.uid == uid || isAdmin());
+      // Apenas admin cria/atualiza perfis
+      allow write: if isAdmin();
+      // Vendedor pode atualizar apenas o próprio fcmToken (push notifications)
+      allow update: if autenticado() && request.auth.uid == uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcmToken']);
+    }
+
+    // ─── leads ───────────────────────────────────────────────────────────────
+    match /leads/{leadId} {
+      // Admin: acesso total
+      allow read, write: if isAdmin();
+
+      // Vendedor: lê e escreve apenas nos próprios leads
+      allow read: if isVendedor() && resource.data.vendedorId == request.auth.uid;
+      allow create: if isVendedor() && request.resource.data.vendedorId == request.auth.uid;
+      allow update: if isVendedor() && resource.data.vendedorId == request.auth.uid
+                       // Vendedor não pode reatribuir vendedorId
+                       && request.resource.data.vendedorId == resource.data.vendedorId;
+
+      // ─── acoes (subcoleção) ─────────────────────────────────────────────
+      match /acoes/{acaoId} {
+        allow read: if isAdmin()
+                    || (isVendedor() && get(/databases/$(database)/documents/leads/$(leadId)).data.vendedorId == request.auth.uid);
+        allow create: if autenticado()
+                      && (isAdmin()
+                          || (isVendedor() && get(/databases/$(database)/documents/leads/$(leadId)).data.vendedorId == request.auth.uid))
+                      && request.resource.data.vendedorId == request.auth.uid;
+        allow update, delete: if false; // imutável
+      }
+
+      // ─── historico (subcoleção) ─────────────────────────────────────────
+      match /historico/{entradaId} {
+        allow read: if isAdmin()
+                    || (isVendedor() && get(/databases/$(database)/documents/leads/$(leadId)).data.vendedorId == request.auth.uid);
+        allow create: if autenticado()
+                      && (isAdmin()
+                          || (isVendedor() && get(/databases/$(database)/documents/leads/$(leadId)).data.vendedorId == request.auth.uid));
+        allow update, delete: if false; // imutável
+      }
+    }
+  }
+}

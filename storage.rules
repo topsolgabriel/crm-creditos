@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return autenticado()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.ativo == true;
+    }
+
+    // Documentos de leads: leads/{leadId}/docs/{arquivo}
+    match /leads/{leadId}/docs/{arquivo} {
+      // Admin acessa tudo
+      allow read, write: if isAdmin();
+
+      // Vendedor só acessa documentos do próprio lead
+      allow read, write: if autenticado()
+        && firestore.get(/databases/(default)/documents/leads/$(leadId)).data.vendedorId == request.auth.uid;
+    }
+
+    // Bloqueia qualquer outro path por padrão
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
